@@ -2,20 +2,23 @@
 
 import PackageDescription
 
-let packageName = "flutter_image_compress_macos"
-
 let package = Package(
-  name: packageName,
+  name: "flutter_image_compress_macos",
   platforms: [
     .macOS("10.15"),
   ],
   products: [
-    .library(name: "flutter-image-compress-macos", targets: [packageName]),
+    .library(name: "flutter-image-compress-macos", targets: ["flutter_image_compress_macos"]),
   ],
-  dependencies: [],
+  dependencies: [
+    .package(name: "FlutterFramework", path: "../FlutterFramework"),
+  ],
   targets: [
     .target(
-      name: packageName
+      name: "flutter_image_compress_macos",
+      dependencies: [
+        .product(name: "FlutterFramework", package: "FlutterFramework"),
+      ]
     ),
   ]
 )
