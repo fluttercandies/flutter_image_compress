@@ -4,8 +4,10 @@ version: 1.0.0+1
 publish_to: none
 
 environment:
-  sdk: ^3.0.0
+  sdk: ^3.6.0
   flutter: ">=2.0.0"
+
+resolution: workspace
 
 dependencies:
   flutter:
