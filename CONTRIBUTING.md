@@ -4,27 +4,22 @@ Please submit changes to the main branch, and make sure your code is willing to 
 
 ## About development
 
-The repo is manage by [melos][], so you need to install it first.
+The repo is managed by [melos][] and [pub workspaces][], so you need to install melos first.
 
 ```bash
 dart pub global activate melos
 ```
 
-Then you can run `melos bootstrap` to init the repo.
+Then you can run `melos bootstrap` to init the repo and get all dependencies.
 
 ```bash
 melos bootstrap
 ```
 
-And run:
-
-```bash
-melos run get
-```
-
-to get all dependencies.
+Melos is also a dev dependency of the workspace, so `dart run melos <command>` works without a global installation.
 
 [melos]: https://melos.invertase.dev
+[pub workspaces]: https://dart.dev/tools/pub/workspaces
 
 ## About document
 
