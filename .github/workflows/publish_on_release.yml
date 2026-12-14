@@ -14,10 +14,12 @@ jobs:
         with:
           channel: 'stable'
       - run: flutter --version
-      - run: flutter pub get
-      - run: dart run melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+        with:
+          melos-version: '8.11.0'
       - name: Try to publish
-        run: dart run melos publish --yes --dry-run
+        run: melos publish --yes --dry-run
       - name: Write token to local
         env:
           CRED_JSON: ${{ secrets.CREDENTIAL_JSON }}
@@ -25,4 +27,4 @@ jobs:
           mkdir -p ~/.config/dart
           printf '%s' "$CRED_JSON" > ~/.config/dart/pub-credentials.json
       - name: Publish to pub.dev
-        run: dart run melos publish --yes --no-dry-run
+        run: melos publish --yes --no-dry-run
