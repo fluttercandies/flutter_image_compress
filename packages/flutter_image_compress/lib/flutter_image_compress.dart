@@ -89,7 +89,7 @@ class FlutterImageCompress {
   }
 
   /// From [path] to [targetPath]
-  static Future<XFile?> compressAndGetFile(
+  static Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,

@@ -129,7 +129,8 @@ class _MyAppState extends State<MyApp> {
     return result;
   }
 
-  Future<XFile?> testCompressAndGetFile(File file, String targetPath) async {
+  Future<FileSystemXFile?> testCompressAndGetFile(
+      File file, String targetPath) async {
     print('testCompressAndGetFile');
     final result = await FlutterImageCompress.compressAndGetFile(
       file.absolute.path,
@@ -518,7 +519,7 @@ extension _StateExtension on State {
 class XFileImageProvider extends ImageProvider<XFileImageProvider> {
   const XFileImageProvider(this.file);
 
-  final XFile file;
+  final FileSystemXFile file;
 
   @override
   Future<XFileImageProvider> obtainKey(ImageConfiguration configuration) {
