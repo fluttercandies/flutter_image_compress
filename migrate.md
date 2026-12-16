@@ -7,11 +7,12 @@ cross_file 0.4 removed `XFile.path`; `FileSystemXFile` still has it, so code tha
 Code that declares the result as `XFile` and reads `.path` must declare it as `FileSystemXFile`:
 
 ```dart
-final FileSystemXFile? file = await FlutterImageCompress.compressAndGetFile(
-  file.absolute.path,
+final File input = File(sourcePath);
+final FileSystemXFile? result = await FlutterImageCompress.compressAndGetFile(
+  input.absolute.path,
   targetPath,
 );
-print(file?.path);
+print(result?.path);
 ```
 
 ## 1.x to 2.x
