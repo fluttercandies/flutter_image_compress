@@ -1,3 +1,7 @@
+## Unreleased
+
+ - **FIX**(Android): avoid Flutter's false Kotlin Gradle Plugin warning when the app uses built-in Kotlin.
+
 ## 1.1.1
 
  - **FIX**(Android): replace deprecated EXIF ISO tag ([#403](https://github.com/fluttercandies/flutter_image_compress/issues/403)). ([5c28723f](https://github.com/fluttercandies/flutter_image_compress/commit/5c28723f779cf6048994889326a6c49cb3190b3d))
