@@ -56,14 +56,16 @@ class FlutterImageCompressCommon extends FlutterImageCompressPlatform {
   }
 
   @override
-  Future<typed_data.Uint8List?> compressAssetImage(String assetName,
-      {int minWidth = 1920,
-      int minHeight = 1080,
-      int quality = 95,
-      int rotate = 0,
-      bool autoCorrectionAngle = true,
-      CompressFormat format = CompressFormat.jpeg,
-      bool keepExif = false}) async {
+  Future<typed_data.Uint8List?> compressAssetImage(
+    String assetName, {
+    int minWidth = 1920,
+    int minHeight = 1080,
+    int quality = 95,
+    int rotate = 0,
+    bool autoCorrectionAngle = true,
+    CompressFormat format = CompressFormat.jpeg,
+    bool keepExif = false,
+  }) async {
     await _validator.checkSupportPlatform(format);
     final img = AssetImage(assetName);
     const config = ImageConfiguration();
@@ -115,21 +117,23 @@ class FlutterImageCompressCommon extends FlutterImageCompressPlatform {
       _convertTypeToInt(format),
       keepExif,
       inSampleSize,
-      numberOfRetries
+      numberOfRetries,
     ]);
     return result;
   }
 
   @override
-  Future<typed_data.Uint8List> compressWithList(typed_data.Uint8List image,
-      {int minWidth = 1920,
-      int minHeight = 1080,
-      int quality = 95,
-      int rotate = 0,
-      int inSampleSize = 1,
-      bool autoCorrectionAngle = true,
-      CompressFormat format = CompressFormat.jpeg,
-      bool keepExif = false}) async {
+  Future<typed_data.Uint8List> compressWithList(
+    typed_data.Uint8List image, {
+    int minWidth = 1920,
+    int minHeight = 1080,
+    int quality = 95,
+    int rotate = 0,
+    int inSampleSize = 1,
+    bool autoCorrectionAngle = true,
+    CompressFormat format = CompressFormat.jpeg,
+    bool keepExif = false,
+  }) async {
     if (image.isEmpty) {
       throw CompressError('The image is empty.');
     }
@@ -184,22 +188,19 @@ class FlutterImageCompressCommon extends FlutterImageCompressPlatform {
     }
     _validator.checkFileNameAndFormat(targetPath, format);
     await _validator.checkSupportPlatform(format);
-    final String? result = await _invoke<String>(
-      'compressWithFileAndGetFile',
-      [
-        path,
-        minWidth,
-        minHeight,
-        quality,
-        targetPath,
-        rotate,
-        autoCorrectionAngle,
-        _convertTypeToInt(format),
-        keepExif,
-        inSampleSize,
-        numberOfRetries,
-      ],
-    );
+    final String? result = await _invoke<String>('compressWithFileAndGetFile', [
+      path,
+      minWidth,
+      minHeight,
+      quality,
+      targetPath,
+      rotate,
+      autoCorrectionAngle,
+      _convertTypeToInt(format),
+      keepExif,
+      inSampleSize,
+      numberOfRetries,
+    ]);
     if (result == null) {
       return null;
     }
