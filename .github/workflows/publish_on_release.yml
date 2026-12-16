@@ -16,8 +16,6 @@ jobs:
       - run: flutter --version
       - name: Install Melos and bootstrap
         uses: bluefireteam/melos-action@v3
-        with:
-          melos-version: '8.11.0'
       - name: Try to publish
         run: melos publish --yes --dry-run
       - name: Write token to local
