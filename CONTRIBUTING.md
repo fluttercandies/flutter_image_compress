@@ -22,18 +22,20 @@ Melos is also a dev dependency of the workspace, so `dart run melos <command>` w
 
 ### Upgrading a checkout bootstrapped with Melos 6
 
-Before the repo used pub workspaces, `melos bootstrap` linked the packages to each other by generating an untracked `pubspec_overrides.yaml` file in each package. A pub workspace resolves every package's sibling packages from the repo by itself, so no overrides are needed, and pub refuses to resolve while these leftover files exist:
+Before the repo used pub workspaces, `melos bootstrap` linked the packages to each other by generating an untracked `pubspec_overrides.yaml` file in each package. A pub workspace resolves the packages from the repo by itself, and pub refuses to resolve while those generated overrides are left:
 
 ```text
 Cannot override workspace packages.
 ```
 
-Delete them, and the per-package lock files that the workspace's single `pubspec.lock` replaces, before you bootstrap again:
+Melos 8.11.1 and newer remove them when you bootstrap, so update your global Melos and bootstrap again:
 
 ```bash
-find packages \( -name pubspec_overrides.yaml -o -name pubspec.lock \) -not -path '*/.dart_tool/*' -delete
+dart pub global activate melos
 melos bootstrap
 ```
+
+Only the overrides that Melos generated are removed (the ones listed in the file's `# melos_managed_dependency_overrides` comment). Overrides that you added yourself are kept, and a file is only deleted when nothing is left in it. The old per-package `pubspec.lock` files are removed by pub when it resolves the workspace.
 
 [melos]: https://melos.invertase.dev
 [pub workspaces]: https://dart.dev/tools/pub/workspaces
