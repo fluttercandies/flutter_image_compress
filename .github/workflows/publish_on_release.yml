@@ -16,6 +16,10 @@ jobs:
       - run: flutter --version
       - name: Install Melos and bootstrap
         uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Try to publish
         run: melos publish --yes --dry-run
       - name: Write token to local
