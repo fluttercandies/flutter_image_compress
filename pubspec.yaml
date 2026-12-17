@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
 
 dev_dependencies:
-  melos: ^8.11.0
+  melos: ^8.11.1
 
   flutter_lints: any
 
