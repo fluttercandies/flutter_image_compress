@@ -76,6 +76,49 @@ class ImageDimensions {
   String toString() => '${width}x$height';
 }
 
+/// Simple 8-bit RGB triple sampled from a decoded image.
+class RgbColor {
+  const RgbColor(this.r, this.g, this.b);
+  final int r;
+  final int g;
+  final int b;
+  @override
+  String toString() => 'rgb($r, $g, $b)';
+}
+
+/// Decode [bytes] via `dart:ui` and sample the center pixel's RGB values.
+///
+/// Used by the wide-gamut sRGB normalization tests to verify that a Display P3
+/// source is converted into sRGB pixel values before encoding rather than
+/// emitted as untagged wide-gamut pixels.
+Future<RgbColor> readCenterRgb(Uint8List bytes) async {
+  final codec = await ui.instantiateImageCodec(bytes);
+  try {
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (data == null) {
+        throw StateError(
+          'failed to extract RGBA pixel data from decoded image',
+        );
+      }
+      final cx = image.width ~/ 2;
+      final cy = image.height ~/ 2;
+      final offset = (cy * image.width + cx) * 4;
+      return RgbColor(
+        data.getUint8(offset),
+        data.getUint8(offset + 1),
+        data.getUint8(offset + 2),
+      );
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    codec.dispose();
+  }
+}
+
 /// Decode [bytes] via `dart:ui` and return the first-frame dimensions.
 ///
 /// Throws if the bytes cannot be decoded by the Flutter engine. Callers
@@ -101,6 +144,41 @@ Future<ImageDimensions> decodeDimensions(Uint8List bytes) async {
 Future<Uint8List> loadAssetBytes(String assetKey) async {
   final data = await rootBundle.load(assetKey);
   return data.buffer.asUint8List();
+}
+
+/// Color space metadata reported by Android's `BitmapFactory.Options.outColorSpace`
+/// via the test-only native helper channel.
+class ColorSpaceInfo {
+  const ColorSpaceInfo({
+    required this.supported,
+    required this.isSrgb,
+    required this.name,
+  });
+
+  final bool supported;
+  final bool isSrgb;
+  final String name;
+
+  @override
+  String toString() =>
+      'ColorSpaceInfo(supported=$supported, isSrgb=$isSrgb, name=$name)';
+}
+
+/// Read the color space metadata of [bytes] via the test-only native helper
+/// channel on Android (API 26+).
+Future<ColorSpaceInfo> readColorSpaceInfo(Uint8List bytes) async {
+  final result = await testHelperChannel.invokeMapMethod<String, Object?>(
+    'readColorSpace',
+    bytes,
+  );
+  if (result == null) {
+    return const ColorSpaceInfo(supported: false, isSrgb: true, name: 'null');
+  }
+  return ColorSpaceInfo(
+    supported: result['supported'] == true,
+    isSrgb: result['isSrgb'] == true,
+    name: (result['name'] as String?) ?? 'null',
+  );
 }
 
 /// Read the EXIF property keys embedded in [bytes], via the test-only
