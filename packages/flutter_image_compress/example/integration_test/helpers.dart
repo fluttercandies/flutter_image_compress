@@ -181,6 +181,48 @@ Future<ColorSpaceInfo> readColorSpaceInfo(Uint8List bytes) async {
   );
 }
 
+/// Color space and raw center-pixel inspection returned by Android's
+/// `BitmapFactory.decodeByteArray` (with default options, no color-space
+/// override) via the test-only native helper channel.
+class AndroidImageInspection {
+  const AndroidImageInspection({
+    required this.colorSpace,
+    required this.centerPixel,
+  });
+
+  final ColorSpaceInfo colorSpace;
+  final RgbColor centerPixel;
+
+  @override
+  String toString() =>
+      'AndroidImageInspection(colorSpace=$colorSpace, centerPixel=$centerPixel)';
+}
+
+/// Inspect [bytes] directly with Android's `BitmapFactory` (default options,
+/// independent of the plugin's own decode path), returning both the decoded
+/// color space and raw RGBA center pixel without sRGB conversion.
+Future<AndroidImageInspection> inspectAndroidImage(Uint8List bytes) async {
+  final result = await testHelperChannel.invokeMapMethod<String, Object?>(
+    'inspectImage',
+    bytes,
+  );
+  if (result == null) {
+    throw StateError('inspectImage returned null');
+  }
+  return AndroidImageInspection(
+    colorSpace: ColorSpaceInfo(
+      supported: result['supported'] == true,
+      isSrgb: result['isSrgb'] == true,
+      name: (result['name'] as String?) ?? 'null',
+    ),
+    centerPixel: RgbColor(
+      (result['r'] as int?) ?? 0,
+      (result['g'] as int?) ?? 0,
+      (result['b'] as int?) ?? 0,
+    ),
+  );
+}
+
 /// Read the EXIF property keys embedded in [bytes], via the test-only
 /// native helper channel. Returns an empty list when the image has no EXIF
 /// dictionary, or on platforms where the helper is not registered.

@@ -963,17 +963,34 @@ void main() {
             expected: DetectedFormat.heic,
             description: 'Display P3 byte-array -> HEIC',
           );
-          // Re-encode HEIC -> PNG via the plugin so pixel verification does
-          // not depend on Flutter engine HEIC decoder support.
-          final heicListRoundTrip = await FlutterImageCompress.compressWithList(
-            heicListOut,
-            minWidth: 128,
-            minHeight: 128,
-            format: CompressFormat.png,
+          // Inspect the HEIC output directly via Android's BitmapFactory with
+          // default options (no inPreferredColorSpace override) rather than
+          // re-encoding through this plugin, so the HEIF path is verified
+          // independently of CommonHandler's sRGB decode.
+          final heicListInfo = await inspectAndroidImage(heicListOut);
+          expect(
+            heicListInfo.colorSpace.isSrgb,
+            isTrue,
+            reason:
+                'compressWithList HEIC: expected sRGB output color space, got $heicListInfo',
           );
-          await expectNormalizedSrgbRedOutput(
-            heicListRoundTrip,
-            'compressWithList HEIC',
+          expect(
+            heicListInfo.centerPixel.r,
+            greaterThanOrEqualTo(240),
+            reason:
+                'compressWithList HEIC: expected sRGB red R>=240, got $heicListInfo',
+          );
+          expect(
+            heicListInfo.centerPixel.g,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressWithList HEIC: expected sRGB red G<=15, got $heicListInfo',
+          );
+          expect(
+            heicListInfo.centerPixel.b,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressWithList HEIC: expected sRGB red B<=15, got $heicListInfo',
           );
 
           final heicTarget = '${dir.path}/fic-p3-out-$stamp.heic';
@@ -992,15 +1009,30 @@ void main() {
             expected: DetectedFormat.heic,
             description: 'Display P3 file -> HEIC',
           );
-          final heicFileRoundTrip = await FlutterImageCompress.compressWithList(
-            heicFileBytes,
-            minWidth: 128,
-            minHeight: 128,
-            format: CompressFormat.png,
+          final heicFileInfo = await inspectAndroidImage(heicFileBytes);
+          expect(
+            heicFileInfo.colorSpace.isSrgb,
+            isTrue,
+            reason:
+                'compressAndGetFile HEIC: expected sRGB output color space, got $heicFileInfo',
           );
-          await expectNormalizedSrgbRedOutput(
-            heicFileRoundTrip,
-            'compressAndGetFile HEIC',
+          expect(
+            heicFileInfo.centerPixel.r,
+            greaterThanOrEqualTo(240),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red R>=240, got $heicFileInfo',
+          );
+          expect(
+            heicFileInfo.centerPixel.g,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red G<=15, got $heicFileInfo',
+          );
+          expect(
+            heicFileInfo.centerPixel.b,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red B<=15, got $heicFileInfo',
           );
         },
       );
