@@ -14,7 +14,7 @@ class FlutterImageCompressWeb extends FlutterImageCompressPlatform {
   }
 
   @override
-  Future<XFile?> compressAndGetFile(
+  Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,

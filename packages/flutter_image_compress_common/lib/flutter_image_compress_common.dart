@@ -160,7 +160,7 @@ class FlutterImageCompressCommon extends FlutterImageCompressPlatform {
   }
 
   @override
-  Future<XFile?> compressAndGetFile(
+  Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,
@@ -203,7 +203,7 @@ class FlutterImageCompressCommon extends FlutterImageCompressPlatform {
     if (result == null) {
       return null;
     }
-    return XFile(result);
+    return FileSystemXFile(result);
   }
 
   @override

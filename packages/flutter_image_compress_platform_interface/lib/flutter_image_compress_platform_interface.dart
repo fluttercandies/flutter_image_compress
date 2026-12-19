@@ -11,7 +11,8 @@ export 'src/compress_format.dart';
 export 'src/errors.dart';
 export 'src/validator.dart';
 
-const _kUnsupportedHint = '\n\nCommon causes:\n'
+const _kUnsupportedHint =
+    '\n\nCommon causes:\n'
     '  * Calling from a background Isolate - either move to the main '
     'isolate, or call BackgroundIsolateBinaryMessenger.ensureInitialized(...) '
     'inside the isolate before use.\n'
@@ -57,7 +58,7 @@ abstract class FlutterImageCompressPlatform extends PlatformInterface {
     int numberOfRetries = 5,
   });
 
-  Future<XFile?> compressAndGetFile(
+  Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,
@@ -123,7 +124,7 @@ class UnsupportedFlutterImageCompress extends FlutterImageCompressPlatform {
   }
 
   @override
-  Future<XFile?> compressAndGetFile(
+  Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,
@@ -178,7 +179,7 @@ class UnsupportedFlutterImageCompress extends FlutterImageCompressPlatform {
 
   @override
   FlutterImageCompressValidator get validator => throw UnimplementedError(
-        'FlutterImageCompress.validator is not available.'
-        '$_kUnsupportedHint',
-      );
+    'FlutterImageCompress.validator is not available.'
+    '$_kUnsupportedHint',
+  );
 }
