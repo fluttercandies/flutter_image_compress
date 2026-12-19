@@ -1,5 +1,6 @@
 ## Unreleased
 
+ - **FIX**(Android): decode wide-gamut sources into sRGB to avoid oversaturated output.
  - **FIX**(Android): avoid Flutter's false Kotlin Gradle Plugin warning when the app uses built-in Kotlin.
 
 ## 1.1.1
