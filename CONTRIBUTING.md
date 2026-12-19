@@ -4,27 +4,41 @@ Please submit changes to the main branch, and make sure your code is willing to 
 
 ## About development
 
-The repo is manage by [melos][], so you need to install it first.
+The repo is managed by [melos][] and [pub workspaces][]. Working in the repo needs Dart 3.9 or newer (Flutter 3.35 or newer), because the workspace root depends on Melos 8. This only applies to the repo: the published packages keep their own, lower SDK constraints in their `pubspec.yaml` files.
+
+You need to install melos first.
 
 ```bash
 dart pub global activate melos
 ```
 
-Then you can run `melos bootstrap` to init the repo.
+Then you can run `melos bootstrap` to init the repo and get all dependencies.
 
 ```bash
 melos bootstrap
 ```
 
-And run:
+Melos is also a dev dependency of the workspace, so `dart run melos <command>` works without a global installation.
 
-```bash
-melos run get
+### Upgrading a checkout bootstrapped with Melos 6
+
+Before the repo used pub workspaces, `melos bootstrap` linked the packages to each other by generating an untracked `pubspec_overrides.yaml` file in each package. A pub workspace resolves the packages from the repo by itself, and pub refuses to resolve while those generated overrides are left:
+
+```text
+Cannot override workspace packages.
 ```
 
-to get all dependencies.
+Melos 8.11.1 and newer remove them when you bootstrap, so update your global Melos and bootstrap again:
+
+```bash
+dart pub global activate melos
+melos bootstrap
+```
+
+Only the overrides that Melos generated are removed (the ones listed in the file's `# melos_managed_dependency_overrides` comment). Overrides that you added yourself are kept, and a file is only deleted when nothing is left in it. The old per-package `pubspec.lock` files are removed by pub when it resolves the workspace.
 
 [melos]: https://melos.invertase.dev
+[pub workspaces]: https://dart.dev/tools/pub/workspaces
 
 ## About document
 
