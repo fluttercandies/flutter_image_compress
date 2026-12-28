@@ -1,11 +1,15 @@
 package com.fluttercandies.imagecompressexample
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
 import android.util.Log
 import androidx.exifinterface.media.ExifInterface
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -32,37 +36,124 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "flutter_image_compress/test"
         ).setMethodCallHandler { call, result ->
-            if (call.method != "readExifKeys") {
-                result.notImplemented()
-                return@setMethodCallHandler
-            }
-            val bytes = call.arguments as? ByteArray
-            if (bytes == null) {
-                Log.w(
-                    "ExifTestHelper",
-                    "readExifKeys called with wrong argument type: " +
-                            "${call.arguments?.javaClass?.name}"
-                )
-                result.error(
-                    "BAD_ARG",
-                    "readExifKeys expects a ByteArray; got " +
-                            (call.arguments?.javaClass?.name ?: "null"),
-                    null,
-                )
-                return@setMethodCallHandler
-            }
-            try {
-                val exif = ExifInterface(ByteArrayInputStream(bytes))
-                val out = mutableListOf<String>()
-                for (tag in ANDROID_TAG_PREFIXES) {
-                    if (exif.getAttribute(tag.name) != null) {
-                        out.add("${tag.prefix}:${tag.displayName}")
+            when (call.method) {
+                "readExifKeys" -> {
+                    val bytes = call.arguments as? ByteArray
+                    if (bytes == null) {
+                        Log.w(
+                            "ExifTestHelper",
+                            "readExifKeys called with wrong argument type: " +
+                                    "${call.arguments?.javaClass?.name}"
+                        )
+                        result.error(
+                            "BAD_ARG",
+                            "readExifKeys expects a ByteArray; got " +
+                                    (call.arguments?.javaClass?.name ?: "null"),
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val exif = ExifInterface(ByteArrayInputStream(bytes))
+                        val out = mutableListOf<String>()
+                        for (tag in ANDROID_TAG_PREFIXES) {
+                            if (exif.getAttribute(tag.name) != null) {
+                                out.add("${tag.prefix}:${tag.displayName}")
+                            }
+                        }
+                        result.success(out)
+                    } catch (e: Exception) {
+                        Log.w("ExifTestHelper", "readExifKeys failed: $e")
+                        result.success(emptyList<String>())
                     }
                 }
-                result.success(out)
-            } catch (e: Exception) {
-                Log.w("ExifTestHelper", "readExifKeys failed: $e")
-                result.success(emptyList<String>())
+                "readColorSpace" -> {
+                    val bytes = call.arguments as? ByteArray
+                    if (bytes == null) {
+                        result.error(
+                            "BAD_ARG",
+                            "readColorSpace expects a ByteArray; got " +
+                                    (call.arguments?.javaClass?.name ?: "null"),
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                        result.success(
+                            mapOf(
+                                "supported" to false,
+                                "isSrgb" to true,
+                                "name" to "pre-O",
+                            )
+                        )
+                        return@setMethodCallHandler
+                    }
+                    val opts = BitmapFactory.Options().apply {
+                        inJustDecodeBounds = true
+                    }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                    val cs = opts.outColorSpace
+                    result.success(
+                        mapOf(
+                            "supported" to true,
+                            "isSrgb" to (cs == null || cs.isSrgb),
+                            "name" to (cs?.name ?: "null"),
+                        )
+                    )
+                }
+                "inspectImage" -> {
+                    val bytes = call.arguments as? ByteArray
+                    if (bytes == null) {
+                        result.error(
+                            "BAD_ARG",
+                            "inspectImage expects a ByteArray; got " +
+                                    (call.arguments?.javaClass?.name ?: "null"),
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    // Decode directly with Android's BitmapFactory using default
+                    // options (no inPreferredColorSpace override) so verification
+                    // is completely independent of the plugin's own decode path.
+                    val opts = BitmapFactory.Options().apply {
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                    if (bitmap == null) {
+                        result.error(
+                            "DECODE_FAILED",
+                            "BitmapFactory.decodeByteArray returned null",
+                            null,
+                        )
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        val cs = if (supported) bitmap.colorSpace else null
+                        // Read raw RGBA pixel bytes via copyPixelsToBuffer instead
+                        // of Bitmap.getPixel(), because getPixel() converts wide-
+                        // gamut bitmaps into sRGB on API 26+.
+                        val buffer = ByteBuffer.allocate(bitmap.byteCount)
+                        bitmap.copyPixelsToBuffer(buffer)
+                        val arr = buffer.array()
+                        val cx = bitmap.width / 2
+                        val cy = bitmap.height / 2
+                        val offset = (cy * bitmap.width + cx) * 4
+                        result.success(
+                            mapOf(
+                                "supported" to supported,
+                                "isSrgb" to (!supported || cs == null || cs.isSrgb),
+                                "name" to (if (supported) (cs?.name ?: "null") else "pre-O"),
+                                "r" to (arr[offset].toInt() and 0xFF),
+                                "g" to (arr[offset + 1].toInt() and 0xFF),
+                                "b" to (arr[offset + 2].toInt() and 0xFF),
+                            )
+                        )
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }
+                else -> result.notImplemented()
             }
         }
     }

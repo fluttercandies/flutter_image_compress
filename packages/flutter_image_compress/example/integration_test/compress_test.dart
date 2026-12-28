@@ -777,4 +777,266 @@ void main() {
     // WebP but its keepExif path is being fixed in a separate PR.
     skip: !(Platform.isIOS || Platform.isMacOS || Platform.isAndroid),
   );
+
+  group(
+    'wide-gamut sRGB normalization (Android)',
+    () {
+      // `img/display-p3-red.png` is a 128x128 Display P3 image filled with
+      // Display P3 RGB(234, 51, 35), which corresponds to sRGB(255, 0, 0).
+      //
+      // When BitmapFactory decodes with `inPreferredColorSpace = SRGB`
+      // (API 26+), pixels convert to ~(255, 0, 0) and the output color space
+      // is sRGB. Without that guard:
+      // - Encoders that preserve the bitmap's ICC profile (e.g. JPEG/PNG on
+      //   newer Android) keep `outColorSpace = Display P3` (`isSrgb == false`),
+      // - Encoders that drop the profile (e.g. HeifWriter / older Android)
+      //   emit untagged Display P3 pixel values ~(234, 51, 35).
+      // Checking both `outColorSpace.isSrgb` and the decoded RGB pixels
+      // catches regressions on both encoder behaviors.
+      Future<void> expectNormalizedSrgbRedOutput(
+        Uint8List outBytes,
+        String label, {
+        bool checkColorSpace = true,
+      }) async {
+        if (checkColorSpace) {
+          final cs = await readColorSpaceInfo(outBytes);
+          expect(
+            cs.isSrgb,
+            isTrue,
+            reason: '$label: expected sRGB output color space, got $cs',
+          );
+        }
+        final pixel = await readCenterRgb(outBytes);
+        expect(
+          pixel.r,
+          greaterThanOrEqualTo(240),
+          reason: '$label: expected sRGB red R>=240, got $pixel',
+        );
+        expect(
+          pixel.g,
+          lessThanOrEqualTo(15),
+          reason: '$label: expected sRGB red G<=15 '
+              '(unconverted Display P3 stays ~51), got $pixel',
+        );
+        expect(
+          pixel.b,
+          lessThanOrEqualTo(15),
+          reason: '$label: expected sRGB red B<=15 '
+              '(unconverted Display P3 stays ~35), got $pixel',
+        );
+      }
+
+      testWidgets(
+        'compressWithList (byte-array) normalizes Display P3 to sRGB (JPEG & PNG)',
+        (_) async {
+          final src = await loadAssetBytes('img/display-p3-red.png');
+          final srcCs = await readColorSpaceInfo(src);
+          if (!srcCs.supported) {
+            markTestSkipped('ColorSpace API requires Android 8.0+ (API 26+)');
+            return;
+          }
+          expect(
+            srcCs.isSrgb,
+            isFalse,
+            reason: 'fixture should be wide-gamut (Display P3), got $srcCs',
+          );
+
+          final jpegOut = await FlutterImageCompress.compressWithList(
+            src,
+            minWidth: 64,
+            minHeight: 64,
+            quality: 95,
+            format: CompressFormat.jpeg,
+          );
+          expectValidCompressed(
+            bytes: jpegOut,
+            expected: DetectedFormat.jpeg,
+            description: 'Display P3 byte-array -> JPEG',
+          );
+          await expectNormalizedSrgbRedOutput(jpegOut, 'compressWithList JPEG');
+
+          final pngOut = await FlutterImageCompress.compressWithList(
+            src,
+            minWidth: 64,
+            minHeight: 64,
+            format: CompressFormat.png,
+          );
+          expectValidCompressed(
+            bytes: pngOut,
+            expected: DetectedFormat.png,
+            description: 'Display P3 byte-array -> PNG',
+          );
+          await expectNormalizedSrgbRedOutput(pngOut, 'compressWithList PNG');
+        },
+      );
+
+      testWidgets(
+        'compressWithFile and compressAndGetFile (file) normalize Display P3 to sRGB',
+        (_) async {
+          final srcBytes = await loadAssetBytes('img/display-p3-red.png');
+          final srcCs = await readColorSpaceInfo(srcBytes);
+          if (!srcCs.supported) {
+            markTestSkipped('ColorSpace API requires Android 8.0+ (API 26+)');
+            return;
+          }
+
+          final dir = await ensureScratchDirectory();
+          final stamp = DateTime.now().microsecondsSinceEpoch;
+          final srcFile = File('${dir.path}/fic-p3-src-$stamp.png')
+            ..writeAsBytesSync(srcBytes);
+
+          final withFileOut = await FlutterImageCompress.compressWithFile(
+            srcFile.path,
+            minWidth: 64,
+            minHeight: 64,
+            quality: 95,
+            format: CompressFormat.jpeg,
+          );
+          expect(withFileOut, isNotNull);
+          expectValidCompressed(
+            bytes: withFileOut!,
+            expected: DetectedFormat.jpeg,
+            description: 'Display P3 compressWithFile -> JPEG',
+          );
+          await expectNormalizedSrgbRedOutput(
+            withFileOut,
+            'compressWithFile JPEG',
+          );
+
+          final targetPath = '${dir.path}/fic-p3-out-$stamp.jpg';
+          final getFileOut = await FlutterImageCompress.compressAndGetFile(
+            srcFile.path,
+            targetPath,
+            minWidth: 64,
+            minHeight: 64,
+            quality: 95,
+            format: CompressFormat.jpeg,
+          );
+          expect(getFileOut, isNotNull);
+          final outBytes = await File(getFileOut!.path).readAsBytes();
+          expectValidCompressed(
+            bytes: outBytes,
+            expected: DetectedFormat.jpeg,
+            description: 'Display P3 compressAndGetFile -> JPEG',
+          );
+          await expectNormalizedSrgbRedOutput(
+            outBytes,
+            'compressAndGetFile JPEG',
+          );
+        },
+      );
+
+      testWidgets(
+        'HEIF (byte-array and file) normalizes Display P3 to sRGB where supported',
+        (_) async {
+          final srcBytes = await loadAssetBytes('img/display-p3-red.png');
+          final srcCs = await readColorSpaceInfo(srcBytes);
+          if (!srcCs.supported) {
+            markTestSkipped('ColorSpace API requires Android 8.0+ (API 26+)');
+            return;
+          }
+
+          final dir = await ensureScratchDirectory();
+          final stamp = DateTime.now().microsecondsSinceEpoch;
+          final srcFile = File('${dir.path}/fic-p3-heif-src-$stamp.png')
+            ..writeAsBytesSync(srcBytes);
+
+          late Uint8List heicListOut;
+          try {
+            heicListOut = await FlutterImageCompress.compressWithList(
+              srcBytes,
+              minWidth: 128,
+              minHeight: 128,
+              quality: 95,
+              format: CompressFormat.heic,
+            );
+          } on UnsupportedError catch (e) {
+            markTestSkipped('HEIF encoding unsupported on this device: $e');
+            return;
+          } on CompressError catch (e) {
+            markTestSkipped('HEIF encoding unavailable on this device: $e');
+            return;
+          }
+
+          expectValidCompressed(
+            bytes: heicListOut,
+            expected: DetectedFormat.heic,
+            description: 'Display P3 byte-array -> HEIC',
+          );
+          // Inspect the HEIC output directly via Android's BitmapFactory with
+          // default options (no inPreferredColorSpace override) rather than
+          // re-encoding through this plugin, so the HEIF path is verified
+          // independently of CommonHandler's sRGB decode.
+          final heicListInfo = await inspectAndroidImage(heicListOut);
+          expect(
+            heicListInfo.colorSpace.isSrgb,
+            isTrue,
+            reason:
+                'compressWithList HEIC: expected sRGB output color space, got $heicListInfo',
+          );
+          expect(
+            heicListInfo.centerPixel.r,
+            greaterThanOrEqualTo(240),
+            reason:
+                'compressWithList HEIC: expected sRGB red R>=240, got $heicListInfo',
+          );
+          expect(
+            heicListInfo.centerPixel.g,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressWithList HEIC: expected sRGB red G<=15, got $heicListInfo',
+          );
+          expect(
+            heicListInfo.centerPixel.b,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressWithList HEIC: expected sRGB red B<=15, got $heicListInfo',
+          );
+
+          final heicTarget = '${dir.path}/fic-p3-out-$stamp.heic';
+          final heicFileOut = await FlutterImageCompress.compressAndGetFile(
+            srcFile.path,
+            heicTarget,
+            minWidth: 128,
+            minHeight: 128,
+            quality: 95,
+            format: CompressFormat.heic,
+          );
+          expect(heicFileOut, isNotNull);
+          final heicFileBytes = await File(heicFileOut!.path).readAsBytes();
+          expectValidCompressed(
+            bytes: heicFileBytes,
+            expected: DetectedFormat.heic,
+            description: 'Display P3 file -> HEIC',
+          );
+          final heicFileInfo = await inspectAndroidImage(heicFileBytes);
+          expect(
+            heicFileInfo.colorSpace.isSrgb,
+            isTrue,
+            reason:
+                'compressAndGetFile HEIC: expected sRGB output color space, got $heicFileInfo',
+          );
+          expect(
+            heicFileInfo.centerPixel.r,
+            greaterThanOrEqualTo(240),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red R>=240, got $heicFileInfo',
+          );
+          expect(
+            heicFileInfo.centerPixel.g,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red G<=15, got $heicFileInfo',
+          );
+          expect(
+            heicFileInfo.centerPixel.b,
+            lessThanOrEqualTo(15),
+            reason:
+                'compressAndGetFile HEIC: expected sRGB red B<=15, got $heicFileInfo',
+          );
+        },
+      );
+    },
+    skip: !Platform.isAndroid,
+  );
 }
