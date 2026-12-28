@@ -49,10 +49,12 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Check Dart code formatting
         run: melos exec -- "dart format . -o none --set-exit-if-changed"
       - name: Analyze
@@ -98,10 +100,12 @@ jobs:
           key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock', '**/Podfile') }}
           restore-keys: |
             ${{ runner.os }}-pods-
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Build iOS debug with melos
         run: ${{ matrix.build_cmd }}
 
@@ -140,10 +144,12 @@ jobs:
           key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock', '**/Podfile') }}
           restore-keys: |
             ${{ runner.os }}-pods-
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Configure Swift Package Manager
         run: |
           if [ "${{ matrix.spm }}" = "swift-package-manager" ]; then
@@ -214,10 +220,12 @@ jobs:
           key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock', '**/Podfile') }}
           restore-keys: |
             ${{ runner.os }}-pods-
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Configure Swift Package Manager
         run: |
           if [ "${{ matrix.spm }}" = "swift-package-manager" ]; then
@@ -265,11 +273,12 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-      - run: flutter pub get
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - name: Build legacy Kotlin APK
         run: melos run try_build_apk
       - name: Verify legacy Kotlin project
@@ -314,8 +323,10 @@ jobs:
           key: ${{ runner.os }}-pub-git-${{ hashFiles('**/pubspec.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pub-git-
-      - name: Install melos
-        run: dart pub global activate melos
-      - name: Melos bootstrap
-        run: melos bootstrap
+      - name: Install Melos and bootstrap
+        uses: bluefireteam/melos-action@v3
+      - name: Show Melos versions
+        run: |
+          echo "Global: $(dart pub global list | grep '^melos ')"
+          echo "Workspace: melos $(melos --version)"
       - run: melos run try_build_web
