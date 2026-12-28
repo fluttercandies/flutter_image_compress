@@ -15,7 +15,7 @@ jobs:
           channel: 'stable'
       - run: flutter --version
       - name: Install Melos and bootstrap
-        uses: bluefireteam/melos-action@v3
+        uses: bluefireteam/melos-action@97234e288bb35920b8bf031e34f3abd345634ec2 # v3.11.1
       - name: Show Melos versions
         run: |
           echo "Global: $(dart pub global list | grep '^melos ')"
