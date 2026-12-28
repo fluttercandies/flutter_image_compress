@@ -1,3 +1,8 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
 linter:
   rules:
     - prefer_final_fields

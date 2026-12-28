@@ -1,3 +1,8 @@
+## 2.5.2
+
+ - **FIX**(Android): decode wide-gamut sources into sRGB ([#411](https://github.com/fluttercandies/flutter_image_compress/issues/411)). ([b509b653](https://github.com/fluttercandies/flutter_image_compress/commit/b509b653c152fad51eeb3e9c680fdea6e6e1d536))
+ - **DEPS**: Bump `flutter_image_compress_common` to `^1.2.0` and `flutter_image_compress_macos` to `^1.2.0` (Android built-in Kotlin warning fix [#422](https://github.com/fluttercandies/flutter_image_compress/issues/422), Darwin SwiftPM updates [#409](https://github.com/fluttercandies/flutter_image_compress/issues/409), [#419](https://github.com/fluttercandies/flutter_image_compress/issues/419)).
+
 ## 2.5.1
 
  - **FIX**(Android): handle Gradle 9 Kotlin modes safely ([#401](https://github.com/fluttercandies/flutter_image_compress/issues/401)). ([e4bbccae](https://github.com/fluttercandies/flutter_image_compress/commit/e4bbccaefd8243ecff9be1226d926bafba536108))

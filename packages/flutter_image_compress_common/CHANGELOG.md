@@ -1,7 +1,9 @@
-## Unreleased
+## 1.2.0
 
- - **FIX**(Android): decode wide-gamut sources into sRGB to avoid oversaturated output.
- - **FIX**(Android): avoid Flutter's false Kotlin Gradle Plugin warning when the app uses built-in Kotlin.
+ - **FIX**(Android): decode wide-gamut sources into sRGB ([#411](https://github.com/fluttercandies/flutter_image_compress/issues/411)). ([b509b653](https://github.com/fluttercandies/flutter_image_compress/commit/b509b653c152fad51eeb3e9c680fdea6e6e1d536))
+ - **FIX**(Android): avoid false KGP warning with built-in Kotlin ([#422](https://github.com/fluttercandies/flutter_image_compress/issues/422)). ([1cfe4244](https://github.com/fluttercandies/flutter_image_compress/commit/1cfe424405d57a9c34246bcf1213b992732ea7fe))
+ - **FIX**(iOS): use literal target name in Package.swift instead of a let variable ([#409](https://github.com/fluttercandies/flutter_image_compress/issues/409)). ([5bc26a3e](https://github.com/fluttercandies/flutter_image_compress/commit/5bc26a3e0f704dc2797bfe81c1ed96685ef1f35e))
+ - **FEAT**(darwin): add FlutterFramework to SwiftPM when available ([#419](https://github.com/fluttercandies/flutter_image_compress/issues/419)). ([84c0bab4](https://github.com/fluttercandies/flutter_image_compress/commit/84c0bab4f00d0bad782f6c87742842a4a61a2405))
 
 ## 1.1.1
 
