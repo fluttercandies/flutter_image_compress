@@ -1,3 +1,7 @@
+## 1.2.0
+
+ - **FEAT**(darwin): add FlutterFramework to SwiftPM when available ([#419](https://github.com/fluttercandies/flutter_image_compress/issues/419)). ([84c0bab4](https://github.com/fluttercandies/flutter_image_compress/commit/84c0bab4f00d0bad782f6c87742842a4a61a2405))
+
 ## 1.1.0
 
  - **FIX**(macOS): offload compression off the AppKit main thread ([#398](https://github.com/fluttercandies/flutter_image_compress/issues/398)). ([3d458027](https://github.com/fluttercandies/flutter_image_compress/commit/3d45802762473d46356bfb642d1d1008a50dea5a))
