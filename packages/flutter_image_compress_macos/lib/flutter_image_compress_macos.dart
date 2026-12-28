@@ -29,7 +29,7 @@ class FlutterImageCompressMacos extends FlutterImageCompressPlatform {
   }
 
   @override
-  Future<XFile?> compressAndGetFile(
+  Future<FileSystemXFile?> compressAndGetFile(
     String path,
     String targetPath, {
     int minWidth = 1920,
@@ -62,7 +62,7 @@ class FlutterImageCompressMacos extends FlutterImageCompressPlatform {
       return null;
     }
 
-    return XFile(dstPath);
+    return FileSystemXFile(dstPath);
   }
 
   @override

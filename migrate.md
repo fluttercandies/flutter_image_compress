@@ -1,5 +1,20 @@
 # Migrate document
 
+## cross_file 0.4
+
+`compressAndGetFile` now returns `FileSystemXFile` from [cross_file][] 0.4, which requires Flutter 3.41 / Dart 3.11.
+cross_file 0.4 removed `XFile.path`; `FileSystemXFile` still has it, so code that reads `result.path` keeps working.
+Code that declares the result as `XFile` and reads `.path` must declare it as `FileSystemXFile`:
+
+```dart
+final File input = File(sourcePath);
+final FileSystemXFile? result = await FlutterImageCompress.compressAndGetFile(
+  input.absolute.path,
+  targetPath,
+);
+print(result?.path);
+```
+
 ## 1.x to 2.x
 
 There are several changes
