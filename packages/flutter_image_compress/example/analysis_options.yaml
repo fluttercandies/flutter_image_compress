@@ -1,3 +1,9 @@
+analyzer:
+  exclude:
+    - android/**
+    - ios/**
+    - web/**
+    - macos/**
 include: ../../../analysis_options.yaml
 
 linter:

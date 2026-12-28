@@ -1,3 +1,7 @@
+analyzer:
+  exclude:
+    - build/**
+    - macos/**
 linter:
   rules:
     - prefer_final_fields
